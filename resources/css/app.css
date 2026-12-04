@@ -6,9 +6,150 @@
 @source not '../../storage';
 @source not '../../target';
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic tokens. Components only ever use these names (bg-paper, text-ink, text-down...),
+ * so a theme is a single block of variables below and nothing else changes.
+ */
+:root {
+    --paper: #eef2f6;
+    --surface: #ffffff;
+    --sunken: #e3e9f0;
+    --ink: #14213d;
+    --muted: #55657c;
+    --line: #d3dce6;
+    --grid: #dfe6ee;
+    --signal: #2f4bd8;
+    --signal-soft: #2f4bd81f;
+    --on-signal: #ffffff;
+    --up: #0b7a5d;
+    --down: #c8352a;
+    --pending: #8f5d0e;
+    --up-soft: #0b7a5d1a;
+    --down-soft: #c8352a1a;
+    --pending-soft: #8f5d0e1a;
+    --shadow: 0 1px 0 #14213d0d, 0 12px 32px -16px #14213d40;
+    color-scheme: light;
+}
+
+.dark {
+    --paper: #0f1726;
+    --surface: #16213a;
+    --sunken: #0b1220;
+    --ink: #e6ecf5;
+    --muted: #97a6bc;
+    --line: #26334d;
+    --grid: #1c2840;
+    --signal: #8b9dff;
+    --signal-soft: #8b9dff26;
+    --on-signal: #0f1726;
+    --up: #3ccb9b;
+    --down: #ff7a6e;
+    --pending: #e8b04b;
+    --up-soft: #3ccb9b1f;
+    --down-soft: #ff7a6e24;
+    --pending-soft: #e8b04b1f;
+    --shadow: 0 1px 0 #00000040, 0 16px 40px -18px #000000b3;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+
+    --color-paper: var(--paper);
+    --color-surface: var(--surface);
+    --color-sunken: var(--sunken);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-grid: var(--grid);
+    --color-signal: var(--signal);
+    --color-signal-soft: var(--signal-soft);
+    --color-on-signal: var(--on-signal);
+    --color-up: var(--up);
+    --color-down: var(--down);
+    --color-pending: var(--pending);
+    --color-up-soft: var(--up-soft);
+    --color-down-soft: var(--down-soft);
+    --color-pending-soft: var(--pending-soft);
+
+    --shadow-float: var(--shadow);
+
+    --text-axis: 0.6875rem;
+}
+
+@layer base {
+    html {
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    ::selection {
+        background: var(--signal-soft);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 2px;
+    }
+}
+
+/* The trace draws itself once when a chart first appears. */
+@keyframes trace {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+@keyframes beat {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* Graph paper: the surface the traces are drawn on. */
+@utility bg-graph {
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+@utility animate-trace {
+    stroke-dasharray: 1;
+    animation: trace 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@utility animate-rise {
+    animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animate-beat {
+    animation: beat 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

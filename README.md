@@ -1,34 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PulseStack
 
-## About Laravel
+PulseStack watches HTTP endpoints and tells you when they stop answering or slow down. You group endpoints into projects. A scheduler checks each one on its own interval and records the status code and response time. PulseStack opens an incident when a monitor fails its configured number of checks in a row, and closes it on the next success.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+It is built with [Laravel for Rust](https://laravel.com/rust) 0.1.5, PostgreSQL, and an Inertia + React + TypeScript + Tailwind CSS v4 frontend.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+![Dashboard](docs/screenshots/dashboard-light.png)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## What works today (phase 1)
 
-## Learning Laravel
+- Registration, sign-in with rate limiting, and sign-out.
+- Projects: create, rename, delete. Only the owner can see a project; anyone else gets a 404.
+- Monitors: create, edit, pause, delete. You set the URL, interval (30 s to 24 h), timeout (1 to 30 s) and failure threshold (1 to 10).
+- A scheduled health-check engine with bounded concurrency, timeouts, one retry on connection errors, and safe use across several runners.
+- Response-time recording, with 24-hour, 7-day and 30-day uptime and latency charts.
+- Incident detection and recovery.
+- Outbound-request protection: PulseStack refuses private networks, localhost, cloud metadata addresses and credentials in URLs, and defends against DNS rebinding.
+- A dashboard that refreshes itself, with heartbeat strips, an interactive latency chart and a check timeline you can explore with the keyboard. It supports light and dark themes and reduced motion.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Running it locally (Windows + Laragon)
 
-## Code of Conduct
+Requirements: Rust stable (MSVC), Node 22.18+ (tested on 26), and PostgreSQL (tested on 19). The `.env` file points `DATABASE_URL` at a `pulsestack` database.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sh
+cargo run -- migrate        # create the tables
+npm install
+npm run dev                 # web server, queue worker, scheduler and Vite together
+```
 
-## Security Vulnerabilities
+`npm run dev` now also starts `schedule:work`, which runs the monitor checks every 10 seconds. Without the scheduler no checks happen.
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+If port 8000 is taken, set `SERVER_PORT` (and `APP_URL` to match) in `.env`.
 
-## License
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MONITOR_CONCURRENCY` | `20` | How many checks run at once in one scheduler tick |
+| `MONITOR_RETENTION_DAYS` | `30` | How long individual check results are kept |
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Commands
+
+| Task | Command |
+| --- | --- |
+| All Rust tests | `cargo test` |
+| Lint Rust | `cargo clippy --all-targets -- -D warnings` |
+| Format Rust | `cargo fmt` |
+| Typecheck frontend | `npm run types:check` |
+| Lint and format frontend | `npm run check` / `npm run check:fix` |
+| Build frontend | `npm run build` |
+| Run checks once by hand | `cargo run -- schedule:run` |
+
+## Documentation
+
+| Document | Covers |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Module layout, how a check flows through the system, architecture decision records, and the Rust concepts used |
+| [Database schema](docs/database.md) | Tables, constraints, indexes and the queries that depend on them |
+| [Routes and contracts](docs/api.md) | Every route, its authorization, and the props each page receives |
+| [Security](docs/security.md) | Threat model: SSRF, DNS rebinding, abuse, credential leakage |
+| [Design system](docs/design.md) | Tokens, type, motion and accessibility rules for the UI |
+| [Testing report](docs/testing.md) | What is tested, the latest results, and the manual verification run |
+| [Roadmap](docs/roadmap.md) | Phases, including the AI OS Command Center integration |

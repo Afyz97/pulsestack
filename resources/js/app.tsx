@@ -3,8 +3,10 @@ import { createInertiaApp, router } from '@inertiajs/react';
 
 void createInertiaApp({
     serverHead: true,
+    title: (title) => (title ? `${title} | PulseStack` : 'PulseStack'),
     progress: {
-        color: '#F53003',
+        color: 'var(--signal)',
+        showSpinner: false,
     },
 });
 
